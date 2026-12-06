@@ -156,6 +156,15 @@
     await updateCartCount();
   }
 
+  async function addCartItemToBag(productId) {
+    if (await window.CacaoDB.addCartItem(productId)) return;
+    const cart = getCart();
+    const existing = cart.find((item) => item.id === productId);
+    if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
+    else cart.push({ id: productId, quantity: 1 });
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+  }
+
   function buildWhatsAppOrderUrl(items) {
     if (!items.length) throw new Error("Add a product to your bag before checking out.");
     const total = items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
@@ -178,7 +187,59 @@
     } catch (error) {
       showToast(`Bag could not be refreshed: ${error.message}`);
     }
-    document.querySelectorAll("#cart-count").forEach((element) => { element.textContent = count; });
+    document.querySelectorAll("#cart-count").forEach((element) => {
+      const nextCount = String(count);
+      if (element.textContent === nextCount) return;
+      element.textContent = nextCount;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      element.classList.remove("is-counting");
+      void element.offsetWidth;
+      element.classList.add("is-counting");
+    });
+  }
+
+  function animateChocolateToBag(button) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bagTarget = document.querySelector("#cart-count") || document.querySelector(".bag-link");
+    if (reducedMotion || !bagTarget || typeof Element.prototype.animate !== "function") {
+      return { finished: Promise.resolve(), cancel() {} };
+    }
+
+    const start = button.getBoundingClientRect();
+    const destination = bagTarget.getBoundingClientRect();
+    const startX = start.left + start.width / 2;
+    const startY = start.top + start.height / 2;
+    const endX = destination.left + destination.width / 2;
+    const endY = destination.top + destination.height / 2;
+    const flight = document.createElement("span");
+    flight.className = "chocolate-flight";
+    flight.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 4; index += 1) {
+      flight.append(document.createElement("i"));
+    }
+    document.body.append(flight);
+
+    [...flight.children].forEach((piece, index) => {
+      piece.animate(
+        [{ opacity: 0, transform: "scale(.65)" }, { opacity: 1, transform: "scale(1)" }],
+        { duration: 220, delay: 170 + index * 35, easing: "ease-out", fill: "forwards" }
+      );
+    });
+    const animation = flight.animate([
+      { left: `${startX}px`, top: `${startY}px`, width: "14px", height: "14px", padding: "0", borderRadius: "50%", backgroundColor: "#a64e32", transform: "translate(-50%, -50%) scale(.5) rotate(0deg)", opacity: 0 },
+      { offset: .14, left: `${startX}px`, top: `${startY}px`, width: "18px", height: "18px", padding: "1px", borderRadius: "50%", backgroundColor: "#a64e32", transform: "translate(-50%, -50%) scale(1) rotate(0deg)", opacity: 1 },
+      { offset: .4, left: `${startX + 8}px`, top: `${startY - 24}px`, width: "36px", height: "28px", padding: "4px", borderRadius: "5px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(1.04) rotate(-10deg)", opacity: 1 },
+      { offset: .62, left: `${(startX + endX) / 2}px`, top: `${Math.min(startY, endY) - 48}px`, width: "34px", height: "27px", padding: "4px", borderRadius: "5px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(.85) rotate(8deg)", opacity: 1 },
+      { left: `${endX}px`, top: `${endY}px`, width: "20px", height: "16px", padding: "2px", borderRadius: "4px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(.35) rotate(18deg)", opacity: .15 }
+    ], { duration: 760, easing: "cubic-bezier(.2,.75,.25,1)", fill: "forwards" });
+
+    return {
+      finished: animation.finished.catch(() => {}).finally(() => flight.remove()),
+      cancel() {
+        animation.cancel();
+        flight.remove();
+      }
+    };
   }
 
   async function updateAdminLinks() {
@@ -305,14 +366,15 @@
       const controls = [...document.querySelectorAll("[data-cart-control]")]
         .filter((item) => item.dataset.productId === id);
       controls.forEach((item) => item.querySelectorAll("button").forEach((controlButton) => { controlButton.disabled = true; }));
+      let chocolateFlight;
       try {
         const quantities = await loadCartQuantities();
         const currentQuantity = quantities.get(id) || 0;
         const nextQuantity = currentQuantity + (button.dataset.cartAction === "increment" ? 1 : -1);
         if (nextQuantity < 0 || nextQuantity > 99) return;
         if (button.dataset.cartAction === "increment") {
-          const saved = await window.CacaoDB.addCartItem(id);
-          if (!saved) await setBagItemQuantity(id, nextQuantity);
+          chocolateFlight = animateChocolateToBag(button);
+          await Promise.all([addCartItemToBag(id), chocolateFlight.finished]);
         } else {
           await setBagItemQuantity(id, nextQuantity);
         }
@@ -321,6 +383,7 @@
         updateCartControls(id, nextQuantity);
         await updateCartCount();
       } catch (error) {
+        chocolateFlight?.cancel();
         showToast(`Your bag couldn't be updated: ${error.message}`);
       } finally {
         controls.forEach((item) => item.querySelectorAll("button").forEach((controlButton) => { controlButton.disabled = false; }));
