@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = visibleProducts.length ? visibleProducts.map(store.productCard).join("")
       : '<p class="empty-state">Nothing in this batch just yet. Try another search.</p>';
     store.refreshCartControls();
+    store.refreshMotion();
   }
 
   filters.addEventListener("click", (event) => {

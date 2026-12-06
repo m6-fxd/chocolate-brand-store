@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(store.productCard)
       .join("");
     store.refreshCartControls();
+    store.refreshMotion();
   }).catch((error) => store.showPageError(error.message));
   store.initSite();
 });

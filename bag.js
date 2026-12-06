@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       checkoutLink.href = "#";
       checkoutLink.classList.add("is-disabled");
       checkoutLink.setAttribute("aria-disabled", "true");
+      store.refreshMotion();
       return;
     }
 
@@ -39,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     checkoutLink.href = store.buildWhatsAppOrderUrl(items);
     checkoutLink.classList.remove("is-disabled");
     checkoutLink.setAttribute("aria-disabled", "false");
+    store.refreshMotion();
   }
 
   async function refreshBag() {

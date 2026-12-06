@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? visibleProducts.map(store.productCard).join("")
       : '<p class="empty-state">A fresh batch is on its way. Check back soon.</p>';
     store.refreshCartControls();
+    store.refreshMotion();
   }
 
   categoryTabs.addEventListener("click", (event) => {

@@ -131,6 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <strong class="admin-row-price">${store.formatPrice(product.price)}</strong>
         <div class="row-actions"><button type="button" class="row-action" data-edit="${store.escapeHtml(product.id)}">Edit</button><button type="button" class="row-action delete-action" data-delete="${store.escapeHtml(product.id)}">Remove</button></div>
       </article>`).join("") : '<p class="empty-state">No products yet. Add something lovely above.</p>';
+    store.refreshMotion();
   }
 
   async function renderActivity() {
@@ -144,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <span>${store.escapeHtml(item.record_id)}</span>
         <time datetime="${store.escapeHtml(item.created_at)}">${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</time>
       </div>`).join("") : '<p class="empty-state">Your store updates will appear here.</p>';
+    store.refreshMotion();
   }
 
   async function renderContactMessages() {
@@ -159,6 +161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <p>${store.escapeHtml(message.message)}</p>
           ${message.status === "new" ? `<button class="row-action" type="button" data-contact-handled="${store.escapeHtml(message.id)}">Mark handled</button>` : ""}
         </article>`).join("") : '<p class="empty-state">No notes yet. They will appear here when someone writes in.</p>';
+      store.refreshMotion();
   }
 
   function clearProductForm() {

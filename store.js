@@ -2,6 +2,7 @@
   const cartKey = "cacao-co-cart-v1";
   let cartQuantities = null;
   let cartQuantitiesPromise = null;
+  let motionObserver = null;
 
   function safeImageUrl(value) {
     try {
@@ -218,6 +219,8 @@
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const targets = document.querySelectorAll([
+      ".announcement",
+      ".site-header",
       ".section-heading",
       ".product-card",
       ".story-image",
@@ -226,41 +229,55 @@
       ".page-intro > *",
       ".shop-toolbar",
       ".detail-layout > *",
-      ".story-hero-copy",
+      ".bag-intro > *",
+      ".bag-items-panel",
+      ".bag-summary",
+      ".bag-item",
+      ".story-hero-image",
+      ".story-hero-copy > *",
+      ".story-hero-caption",
       ".story-manifesto > *",
       ".story-values-image",
-      ".story-values-copy",
+      ".story-values-copy > *",
       ".story-ritual > *",
       ".contact-hero > *",
       ".contact-aside",
+      ".contact-content > *",
       ".contact-form-card",
       ".contact-bottom > *",
+      ".auth-art-panel",
+      ".auth-card > *",
+      ".account-panel",
       ".admin-welcome",
-      ".admin-card"
+      ".admin-card",
+      ".admin-product-row",
+      ".admin-activity-row",
+      ".admin-contact-message"
     ].join(","));
 
-    if (!targets.length) return;
-    targets.forEach((element, index) => {
+    const newTargets = [...targets].filter((element) => !element.classList.contains("reveal-on-scroll"));
+    if (!newTargets.length) return;
+    newTargets.forEach((element, index) => {
       element.classList.add("reveal-on-scroll");
-      if (element.matches(".product-card")) {
-        element.style.setProperty("--reveal-delay", `${(index % 4) * 75}ms`);
-      }
+      element.style.setProperty("--reveal-delay", `${(index % 4) * 70}ms`);
     });
 
     if (!("IntersectionObserver" in window)) {
-      targets.forEach((element) => element.classList.add("is-revealed"));
+      newTargets.forEach((element) => element.classList.add("is-revealed"));
       return;
     }
 
     document.documentElement.classList.add("motion-ready");
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-revealed");
-        currentObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -28px 0px" });
-    targets.forEach((element) => observer.observe(element));
+    if (!motionObserver) {
+      motionObserver = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          currentObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -28px 0px" });
+    }
+    newTargets.forEach((element) => motionObserver.observe(element));
   }
 
   function initSite() {
@@ -322,6 +339,6 @@
   window.CacaoStore = {
     getProducts, saveProduct, deleteProduct, getBanner, saveBanner, formatPrice, productCard, quantityControl,
     escapeHtml, safeImageUrl, safeLink, getBagItems, setBagItemQuantity, buildWhatsAppOrderUrl,
-    initSite, showToast, showPageError, updateCartCount, refreshCartControls
+    initSite, showToast, showPageError, updateCartCount, refreshCartControls, refreshMotion: initMotion
   };
 })();
