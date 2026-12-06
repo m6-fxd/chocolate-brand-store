@@ -101,7 +101,7 @@ h1, h2, p { margin-top: 0; }
 .chocolate-flight { position: fixed; z-index: 1000; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; pointer-events: none; box-shadow: 0 8px 18px rgba(47,33,27,.24); }
 .chocolate-flight i { min-width: 0; border: 1px solid rgba(243,214,178,.65); border-radius: 3px; background: linear-gradient(145deg, #9b6b4c, #58372c 65%); }
 .story-section { min-height: 475px; display: grid; grid-template-columns: 1fr 1fr; background: #eee6dc; }
-.story-image { min-height: 420px; background: url("https://images.unsplash.com/photo-1548907040-4d42baa1d13a?auto=format&fit=crop&w=1200&q=85") center 48% / cover; }
+.story-image { min-height: 420px; background: #58372c url("auth-art.svg") center / cover no-repeat; }
 .story-copy { padding: 80px 13%; align-self: center; }
 .story-copy h2 { margin: 13px 0 17px; font-size: clamp(38px, 5vw, 58px); }
 .story-copy p { max-width: 410px; margin-bottom: 25px; color: #71655c; font-size: 12px; line-height: 1.9; }
