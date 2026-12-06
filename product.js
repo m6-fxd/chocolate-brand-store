@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <h1>${store.escapeHtml(selected.name)}${selected.badge ? `<span class="detail-badge">${store.escapeHtml(selected.badge)}</span>` : ""}</h1>
             <p class="detail-price">${store.formatPrice(selected.price)}</p><p class="detail-description">${store.escapeHtml(selected.description)}</p>
             <p class="ingredient-note"><span>✳</span> Thoughtfully made with real ingredients.</p>
-            <button class="button button-dark detail-add" type="button" data-add-to-cart="${store.escapeHtml(selected.id)}">Add to bag — ${store.formatPrice(selected.price)} <span>↗</span></button>
+            ${store.quantityControl(selected, "detail")}
             <div class="detail-promise"><p>Made in small batches</p><p>Carefully sourced cacao</p><p>A little joy in every bite</p></div>
           </div>
         </div>`;
@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .slice(0, 4)
       .map(store.productCard)
       .join("");
+    store.refreshCartControls();
   }).catch((error) => store.showPageError(error.message));
   store.initSite();
 });

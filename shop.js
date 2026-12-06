@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
     count.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "little favorite" : "little favorites"}`;
     grid.innerHTML = visibleProducts.length ? visibleProducts.map(store.productCard).join("")
       : '<p class="empty-state">Nothing in this batch just yet. Try another search.</p>';
+    store.refreshCartControls();
   }
 
   filters.addEventListener("click", (event) => {

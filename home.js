@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     productGrid.innerHTML = visibleProducts.length
       ? visibleProducts.map(store.productCard).join("")
       : '<p class="empty-state">A fresh batch is on its way. Check back soon.</p>';
+    store.refreshCartControls();
   }
 
   categoryTabs.addEventListener("click", (event) => {

@@ -1,5 +1,7 @@
 (() => {
   const cartKey = "cacao-co-cart-v1";
+  let cartQuantities = null;
+  let cartQuantitiesPromise = null;
 
   function safeImageUrl(value) {
     try {
@@ -34,6 +36,29 @@
     return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(price));
   }
 
+  function getInitialCartQuantity(productId) {
+    const id = String(productId);
+    return cartQuantities?.get(id) ?? getCart().find((item) => item.id === id)?.quantity ?? 0;
+  }
+
+  function quantityControlContents(name, quantity) {
+    const safeName = escapeHtml(name);
+    if (quantity === 0) {
+      return `<button class="cart-control-button cart-control-add" type="button" data-cart-action="increment" aria-label="Add ${safeName} to bag">+</button>`;
+    }
+    return `<button class="cart-control-button" type="button" data-cart-action="decrement" aria-label="Remove one ${safeName}">−</button>
+      <span class="cart-quantity" aria-live="polite">${quantity}</span>
+      <button class="cart-control-button" type="button" data-cart-action="increment" aria-label="Add one ${safeName}"${quantity >= 99 ? " disabled" : ""}>+</button>`;
+  }
+
+  function quantityControl(product, variant = "card") {
+    const quantity = getInitialCartQuantity(product.id);
+    const variantClass = variant === "detail" ? " cart-control-detail" : "";
+    return `<div class="cart-control${variantClass}${quantity ? " is-added" : ""}" data-cart-control data-product-id="${escapeHtml(product.id)}" data-product-name="${escapeHtml(product.name)}" data-quantity="${quantity}" role="group" aria-label="${escapeHtml(product.name)} quantity">
+      ${quantityControlContents(product.name, quantity)}
+    </div>`;
+  }
+
   function productCard(product) {
     const image = safeImageUrl(product.image);
     return `<article class="product-card">
@@ -41,7 +66,7 @@
         <div class="product-image-wrap"><img class="product-image" src="${escapeHtml(image)}" alt="${escapeHtml(product.name)} chocolate" loading="lazy">${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ""}</div>
       </a>
       <div class="product-meta"><div><a class="product-name" href="product.html?id=${encodeURIComponent(product.id)}">${escapeHtml(product.name)}</a><span class="product-category">${escapeHtml(product.category)} · ${escapeHtml(product.size)}</span></div><span class="product-price">${formatPrice(product.price)}</span></div>
-      <button class="quick-add" type="button" data-add-to-cart="${escapeHtml(product.id)}" aria-label="Add ${escapeHtml(product.name)} to bag">Add to bag <span>＋</span></button>
+      ${quantityControl(product)}
     </article>`;
   }
 
@@ -73,6 +98,47 @@
       const product = products.get(item.id);
       return product ? { ...product, quantity: item.quantity } : null;
     }).filter(Boolean);
+  }
+
+  async function loadCartQuantities() {
+    if (cartQuantities) return cartQuantities;
+    if (!cartQuantitiesPromise) {
+      cartQuantitiesPromise = (async () => {
+        let items = getCart();
+        if (window.CacaoDB?.configured && await window.CacaoDB.getSession()) {
+          items = await getBagItems();
+        }
+        cartQuantities = new Map(items.map((item) => [item.id, Math.max(0, Math.min(99, Number(item.quantity) || 0))]));
+        return cartQuantities;
+      })().catch((error) => {
+        cartQuantitiesPromise = null;
+        throw error;
+      });
+    }
+    return cartQuantitiesPromise;
+  }
+
+  function updateCartControls(productId, quantity) {
+    document.querySelectorAll("[data-cart-control]").forEach((control) => {
+      if (control.dataset.productId !== productId) return;
+      control.dataset.quantity = String(quantity);
+      control.classList.toggle("is-added", quantity > 0);
+      control.innerHTML = quantityControlContents(control.dataset.productName, quantity);
+    });
+  }
+
+  async function refreshCartControls() {
+    try {
+      const quantities = await loadCartQuantities();
+      document.querySelectorAll("[data-cart-control]").forEach((control) => {
+        const quantity = quantities.get(control.dataset.productId) || 0;
+        control.dataset.quantity = String(quantity);
+        control.classList.toggle("is-added", quantity > 0);
+        control.innerHTML = quantityControlContents(control.dataset.productName, quantity);
+      });
+    } catch (error) {
+      showToast(`Your bag couldn't be checked: ${error.message}`);
+    }
   }
 
   async function setBagItemQuantity(productId, quantity) {
@@ -214,21 +280,34 @@
       notice.textContent = "Store setup required: add your Supabase project URL and publishable key to supabase-config.js, then run database.sql.";
       document.body.prepend(notice);
     }
-    document.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-add-to-cart]");
-      if (!button) return;
-      const id = button.dataset.addToCart;
-      window.CacaoDB.addCartItem(id).then((saved) => {
-        if (!saved) {
-          const cart = getCart();
-          const existing = cart.find((item) => item.id === id);
-          if (existing) existing.quantity += 1;
-          else cart.push({ id, quantity: 1 });
-          localStorage.setItem(cartKey, JSON.stringify(cart));
+    document.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-cart-action]");
+      const control = button?.closest("[data-cart-control]");
+      if (!button || !control || button.disabled) return;
+      const id = control.dataset.productId;
+      const controls = [...document.querySelectorAll("[data-cart-control]")]
+        .filter((item) => item.dataset.productId === id);
+      controls.forEach((item) => item.querySelectorAll("button").forEach((controlButton) => { controlButton.disabled = true; }));
+      try {
+        const quantities = await loadCartQuantities();
+        const currentQuantity = quantities.get(id) || 0;
+        const nextQuantity = currentQuantity + (button.dataset.cartAction === "increment" ? 1 : -1);
+        if (nextQuantity < 0 || nextQuantity > 99) return;
+        if (button.dataset.cartAction === "increment") {
+          const saved = await window.CacaoDB.addCartItem(id);
+          if (!saved) await setBagItemQuantity(id, nextQuantity);
+        } else {
+          await setBagItemQuantity(id, nextQuantity);
         }
-        return updateCartCount();
-      }).then(() => showToast("A little something added to your bag."))
-        .catch((error) => showToast(`Could not add that to your bag: ${error.message}`));
+        if (nextQuantity > 0) quantities.set(id, nextQuantity);
+        else quantities.delete(id);
+        updateCartControls(id, nextQuantity);
+        await updateCartCount();
+      } catch (error) {
+        showToast(`Your bag couldn't be updated: ${error.message}`);
+      } finally {
+        controls.forEach((item) => item.querySelectorAll("button").forEach((controlButton) => { controlButton.disabled = false; }));
+      }
     });
     document.querySelectorAll(".menu-toggle").forEach((button) => {
       button.addEventListener("click", () => {
@@ -241,8 +320,8 @@
   }
 
   window.CacaoStore = {
-    getProducts, saveProduct, deleteProduct, getBanner, saveBanner, formatPrice, productCard,
+    getProducts, saveProduct, deleteProduct, getBanner, saveBanner, formatPrice, productCard, quantityControl,
     escapeHtml, safeImageUrl, safeLink, getBagItems, setBagItemQuantity, buildWhatsAppOrderUrl,
-    initSite, showToast, showPageError, updateCartCount
+    initSite, showToast, showPageError, updateCartCount, refreshCartControls
   };
 })();
