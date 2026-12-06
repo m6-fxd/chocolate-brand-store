@@ -10,12 +10,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=unwrapping-loader">
+    <link rel="stylesheet" href="styles.css?v=mobile-account-menu">
     <script defer src="page-loader.js?v=unwrapping-loader"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="db.js?v=owner-admin"></script>
-    <script defer src="store.js?v=unwrapping-loader"></script>
+    <script defer src="store.js?v=mobile-account-menu"></script>
     <script defer src="story.js"></script>
   </head>
   <body>
@@ -30,14 +30,15 @@
     <header class="site-header">
       <a class="wordmark" href="index.html" aria-label="Cacao & Co. home">cacao<span>&</span>co.</a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="shop.html">Shop all</a>
-        <a class="active" href="story.html">Our story</a>
-        <a href="contact.html">Contact</a>
-        <a href="account.html">Account</a>
+        <div class="menu-panel-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5h1v2H4zM4 11h1v2H4zM4 17h1v2H4z"/></svg><span>Menu</span></div>
+        <a class="menu-item" href="shop.html"><svg class="menu-item-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span>Shop all</span></a>
+        <a class="menu-item active" href="story.html"><svg class="menu-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>Our story</span></a>
+        <a class="menu-item" href="contact.html"><svg class="menu-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>Contact</span></a>
       </nav>
       <div class="header-actions">
         <a class="bag-link" href="bag.html">Bag <span id="cart-count">0</span></a>
-        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+        <div class="account-menu" data-account-menu><a class="account-trigger" href="account.html" data-account-trigger aria-label="Account options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="account-name" data-account-name></span></a><div class="account-popover" data-account-popover hidden><a href="account.html">Sign in</a></div></div>
+        <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </header>
     <main>

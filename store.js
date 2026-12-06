@@ -244,14 +244,22 @@
 
   async function updateAdminLinks() {
     const links = document.querySelectorAll("[data-admin-link]");
-    if (!links.length || !window.CacaoDB?.configured) return;
+    const accountTrigger = document.querySelector("[data-account-trigger]");
+    if ((!links.length && !accountTrigger) || !window.CacaoDB?.configured) return;
     try {
       const session = await window.CacaoDB.getSession();
       if (!session) return;
       const profile = await window.CacaoDB.getProfile(session.user.id);
       if (profile.role === "admin") links.forEach((link) => link.classList.remove("is-hidden"));
+      if (accountTrigger) {
+        const name = profile.display_name || session.user.email?.split("@")[0] || "Account";
+        accountTrigger.querySelector("[data-account-name]").textContent = name;
+        accountTrigger.classList.add("is-signed-in");
+        accountTrigger.dataset.signedIn = "true";
+        accountTrigger.setAttribute("aria-label", `Signed in as ${name}. Open your account`);
+      }
     } catch (error) {
-      showToast(`Admin access couldn't be checked: ${error.message}`);
+      showToast(`Account access couldn't be checked: ${error.message}`);
     }
   }
 
@@ -389,13 +397,63 @@
         controls.forEach((item) => item.querySelectorAll("button").forEach((controlButton) => { controlButton.disabled = false; }));
       }
     });
-    document.querySelectorAll(".menu-toggle").forEach((button) => {
-      button.addEventListener("click", () => {
-        const nav = document.querySelector(".main-nav");
-        const expanded = button.getAttribute("aria-expanded") === "true";
-        button.setAttribute("aria-expanded", String(!expanded));
+    document.addEventListener("click", (event) => {
+      const accountTrigger = event.target.closest("[data-account-trigger]");
+      if (accountTrigger && !accountTrigger.dataset.signedIn) {
+        event.preventDefault();
+        const popover = accountTrigger.parentElement.querySelector("[data-account-popover]");
+        const expanded = accountTrigger.getAttribute("aria-expanded") === "true";
+        document.querySelectorAll(".main-nav.is-open").forEach((nav) => nav.classList.remove("is-open"));
+        document.querySelectorAll(".menu-toggle").forEach((toggle) => {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Open menu");
+        });
+        document.querySelectorAll("[data-account-popover]").forEach((item) => { item.hidden = true; });
+        document.querySelectorAll("[data-account-trigger]").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+        popover.hidden = expanded;
+        accountTrigger.setAttribute("aria-expanded", String(!expanded));
+        return;
+      }
+
+      const menuToggle = event.target.closest(".menu-toggle");
+      if (menuToggle) {
+        const nav = menuToggle.closest(".site-header").querySelector(".main-nav");
+        const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+        document.querySelectorAll("[data-account-popover]").forEach((item) => { item.hidden = true; });
+        document.querySelectorAll("[data-account-trigger]").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+        menuToggle.setAttribute("aria-expanded", String(!expanded));
+        menuToggle.setAttribute("aria-label", expanded ? "Open menu" : "Close menu");
         nav.classList.toggle("is-open", !expanded);
+        return;
+      }
+
+      if (event.target.closest(".main-nav a")) {
+        document.querySelectorAll(".main-nav").forEach((nav) => nav.classList.remove("is-open"));
+        document.querySelectorAll(".menu-toggle").forEach((toggle) => {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Open menu");
+        });
+      } else if (!event.target.closest(".main-nav, .menu-toggle")) {
+        document.querySelectorAll(".main-nav").forEach((nav) => nav.classList.remove("is-open"));
+        document.querySelectorAll(".menu-toggle").forEach((toggle) => {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Open menu");
+        });
+      }
+      if (!event.target.closest("[data-account-menu]")) {
+        document.querySelectorAll("[data-account-popover]").forEach((item) => { item.hidden = true; });
+        document.querySelectorAll("[data-account-trigger]").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll(".main-nav.is-open").forEach((nav) => nav.classList.remove("is-open"));
+      document.querySelectorAll(".menu-toggle").forEach((toggle) => {
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
       });
+      document.querySelectorAll("[data-account-popover]").forEach((item) => { item.hidden = true; });
+      document.querySelectorAll("[data-account-trigger]").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
     });
   }
 
