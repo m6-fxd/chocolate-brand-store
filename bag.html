@@ -10,14 +10,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=local-story-art">
+    <link rel="stylesheet" href="styles.css?v=unwrapping-loader">
+    <script defer src="page-loader.js?v=unwrapping-loader"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="db.js?v=owner-admin"></script>
-    <script defer src="store.js?v=chocolate-flight-slower"></script>
+    <script defer src="store.js?v=unwrapping-loader"></script>
     <script defer src="bag.js?v=animated-cacao"></script>
   </head>
   <body>
+    <div class="page-loader" id="page-loader" role="status" aria-label="Unwrapping a little sweetness">
+      <div class="loader-chocolate" aria-hidden="true">
+        <div class="loader-chocolate-bar"><i></i><i></i><i></i><i></i></div>
+        <span class="loader-wrapper loader-wrapper-left"></span>
+        <span class="loader-wrapper loader-wrapper-right"></span>
+      </div>
+      <span class="loader-wordmark">cacao<span>&</span>co.</span>
+    </div>
     <header class="site-header">
       <a class="wordmark" href="index.html" aria-label="Cacao & Co. home">cacao<span>&</span>co.</a>
       <nav class="main-nav" aria-label="Main navigation">
