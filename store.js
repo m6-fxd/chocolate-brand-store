@@ -201,6 +201,13 @@
     updateCartCount();
     updateAdminLinks();
     initMotion();
+    document.addEventListener("error", (event) => {
+      const image = event.target;
+      if (image?.tagName !== "IMG" || image.dataset.imageFallback) return;
+      if (!image.matches(".product-image, .detail-image-wrap img, .bag-item-image img, .admin-product-row img, #product-image-preview-img")) return;
+      image.dataset.imageFallback = "true";
+      image.src = "auth-art.svg";
+    }, true);
     if (!window.CacaoDB?.configured && !document.querySelector(".setup-banner")) {
       const notice = document.createElement("div");
       notice.className = "setup-banner";
