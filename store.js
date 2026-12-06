@@ -222,7 +222,7 @@
     [...flight.children].forEach((piece, index) => {
       piece.animate(
         [{ opacity: 0, transform: "scale(.65)" }, { opacity: 1, transform: "scale(1)" }],
-        { duration: 220, delay: 170 + index * 35, easing: "ease-out", fill: "forwards" }
+        { duration: 280, delay: 190 + index * 45, easing: "ease-out", fill: "forwards" }
       );
     });
     const animation = flight.animate([
@@ -231,7 +231,7 @@
       { offset: .4, left: `${startX + 8}px`, top: `${startY - 24}px`, width: "36px", height: "28px", padding: "4px", borderRadius: "5px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(1.04) rotate(-10deg)", opacity: 1 },
       { offset: .62, left: `${(startX + endX) / 2}px`, top: `${Math.min(startY, endY) - 48}px`, width: "34px", height: "27px", padding: "4px", borderRadius: "5px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(.85) rotate(8deg)", opacity: 1 },
       { left: `${endX}px`, top: `${endY}px`, width: "20px", height: "16px", padding: "2px", borderRadius: "4px", backgroundColor: "#58372c", transform: "translate(-50%, -50%) scale(.35) rotate(18deg)", opacity: .15 }
-    ], { duration: 760, easing: "cubic-bezier(.2,.75,.25,1)", fill: "forwards" });
+    ], { duration: 1100, easing: "cubic-bezier(.2,.75,.25,1)", fill: "forwards" });
 
     return {
       finished: animation.finished.catch(() => {}).finally(() => flight.remove()),
