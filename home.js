@@ -1,6 +1,35 @@
 document.addEventListener("DOMContentLoaded", () => {
   const store = window.CacaoStore;
-  Promise.all([store.getBanner(), store.getProducts()]).then(([banner, allProducts]) => {
+  const categoryTabs = document.querySelector("#home-category-tabs");
+  const productGrid = document.querySelector("#featured-products");
+  const resultsCount = document.querySelector("#home-results-count");
+  let allProducts = [];
+  let selectedCategory = "All chocolate";
+
+  function renderProducts() {
+    const filtered = selectedCategory === "All chocolate"
+      ? allProducts
+      : allProducts.filter((product) => product.category === selectedCategory);
+    const visibleProducts = selectedCategory === "All chocolate" ? filtered.slice(0, 8) : filtered;
+    resultsCount.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "little favorite" : "little favorites"}`;
+    productGrid.innerHTML = visibleProducts.length
+      ? visibleProducts.map(store.productCard).join("")
+      : '<p class="empty-state">A fresh batch is on its way. Check back soon.</p>';
+  }
+
+  categoryTabs.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-home-category]");
+    if (!button) return;
+    selectedCategory = button.dataset.homeCategory;
+    categoryTabs.querySelectorAll(".home-category-tab").forEach((tab) => {
+      const active = tab === button;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+    renderProducts();
+  });
+
+  Promise.all([store.getBanner(), store.getProducts()]).then(([banner, products]) => {
     document.querySelector("#hero-eyebrow").textContent = banner.eyebrow;
     document.querySelector("#hero-title").textContent = banner.title;
     document.querySelector("#hero-description").textContent = banner.description;
@@ -9,10 +38,13 @@ document.addEventListener("DOMContentLoaded", () => {
     link.innerHTML = `${store.escapeHtml(banner.buttonText)} <span>↗</span>`;
     const heroImage = store.safeImageUrl(banner.image);
     document.querySelector("#hero-art").style.backgroundImage = heroImage ? `url("${heroImage.replace(/["\\]/g, "")}")` : "";
-    const products = allProducts.slice(0, 4);
-    document.querySelector("#featured-products").innerHTML = products.length
-      ? products.map(store.productCard).join("")
-      : '<p class="empty-state">A fresh batch is on its way. Check back soon.</p>';
+    allProducts = products;
+    const tabs = ["All chocolate", ...new Set(allProducts.map((product) => product.category))];
+    categoryTabs.innerHTML = tabs.map((category, index) => `
+      <button class="home-category-tab${index === 0 ? " is-active" : ""}" type="button" data-home-category="${store.escapeHtml(category)}" aria-pressed="${index === 0}">
+        ${store.escapeHtml(index === 0 ? "Everything" : category)}
+      </button>`).join("");
+    renderProducts();
   }).catch((error) => store.showPageError(error.message));
 
   document.querySelector("#newsletter-form").addEventListener("submit", (event) => {
