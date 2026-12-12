@@ -13,6 +13,8 @@ Vite prints the local URL. Create a production build with `npm run build`; previ
 
 The cart persists in the browser and the order button opens WhatsApp with the item and customization summary for confirmation. Use the sun/moon control in the top bar to switch between dark and light themes; the choice is remembered in the browser. Published menu edits are shared through Supabase.
 
+On phones, the chapter picker jumps smoothly between categories while the menu scrolls continuously.
+
 ## Menu administration
 
 Open `/menu-admin.html` and sign in with an existing store administrator account. The editor supports bilingual item names/descriptions, AED prices, small sizes, serving details, allergens, tasting notes, image URLs, and item customizations. Edits are drafts until **Publish menu** is selected.
