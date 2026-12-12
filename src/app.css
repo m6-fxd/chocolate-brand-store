@@ -264,8 +264,9 @@ img { display: block; max-width: 100%; }
   .slide-product-count { position: absolute; top: 47px; right: 0; margin: 0; font-size: 6px; }
   .slide-product-count span { font-size: 14px; }
   .slide-backdrop-text { top: 34%; left: -2%; font-size: 78vw; }
-  .product-stage { position: absolute; top: clamp(145px, 19dvh, 170px); right: -6%; left: 28%; z-index: 1; height: clamp(230px, 38dvh, 340px); min-height: 0; }
-  .product-photo { width: 130%; height: 118%; }
+  .product-stage { position: absolute; top: clamp(190px, 22dvh, 220px); right: 0; left: 20%; z-index: 1; height: clamp(210px, 32dvh, 290px); min-height: 0; }
+  .product-composition { overflow: hidden; }
+  .product-photo { width: 100%; height: 100%; max-width: 100%; }
   .photo-shadow { bottom: 12%; left: 16%; width: 71%; }
   .steam { bottom: 57%; left: 45%; height: 48px; }
   .steam-two { left: 53%; bottom: 51%; height: 43px; }
@@ -277,7 +278,7 @@ img { display: block; max-width: 100%; }
   .carousel-dots button.is-active { width: 13px; }
   .product-photo-index { right: 8%; bottom: 8%; font-size: 9px; }
   .art-direction { top: 52%; left: -4%; font-size: 5px; }
-  .item-details { position: relative; z-index: 5; max-height: none; margin-top: clamp(258px, 39dvh, 335px); padding: 0 0 58px; overflow: visible; }
+  .item-details { position: relative; z-index: 5; max-height: none; margin-top: clamp(310px, 36dvh, 340px); padding: 0 0 58px; overflow: visible; background: #000; }
   .item-overline { font-size: 6px; }
   .temperature-badge { font-size: 7px; }
   .item-title { max-width: 80%; margin-top: 8px; font-size: clamp(31px, 9.1vw, 42px); }
@@ -323,8 +324,8 @@ img { display: block; max-width: 100%; }
   .intro-image-wrap { height: 38%; }
   .slide-heading { transform: scale(.92); transform-origin: top left; width: 108%; }
   .slide-subtitle { display: none; }
-  .product-stage { top: 132px; height: 31dvh; }
-  .item-details { margin-top: clamp(220px, 35dvh, 250px); }
+  .product-stage { top: clamp(155px, 22dvh, 190px); height: 26dvh; }
+  .item-details { margin-top: clamp(230px, 31dvh, 255px); }
   .item-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .item-description-ar { display: -webkit-box; }
   .item-meta { margin-top: 6px; }
