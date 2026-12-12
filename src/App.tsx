@@ -684,9 +684,16 @@ function App() {
       </button>
       <div className="sr-only" aria-live="polite">{activeCategory.number} {categoryLabel(activeCategory)} · {currentItem?.name || "Introduction"}</div>
       <div className={`coffee-page-loader ${isPageLoading ? "is-visible" : ""}`} aria-hidden={!isPageLoading} role="status" aria-label="Pouring your coffee">
-        <div className="coffee-loader-scene">
+        <div className="coffee-loader-scene" aria-hidden="true">
+          <div className="coffee-machine">
+            <i className="coffee-machine-screen" />
+            <i className="coffee-machine-controls" />
+            <i className="coffee-machine-grouphead" />
+            <i className="coffee-machine-nozzle" />
+          </div>
           <span className="coffee-pour-stream" />
-          <span className="coffee-loader-cup"><i className="coffee-loader-handle" /><i className="coffee-loader-liquid" /><i className="coffee-loader-ripple" /></span>
+          <span className="coffee-loader-handle" />
+          <span className="coffee-loader-cup"><i className="coffee-loader-liquid" /><i className="coffee-loader-ripple" /><i className="coffee-loader-rim" /></span>
           <span className="coffee-loader-saucer" />
         </div>
         <span className="coffee-loader-label">A MOMENT, FRESHLY POURED</span>

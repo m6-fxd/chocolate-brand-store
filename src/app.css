@@ -181,15 +181,20 @@ img { display: block; max-width: 100%; }
 
 .coffee-page-loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 25px; background: #050504; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility .55s ease; }
 .coffee-page-loader.is-visible { opacity: 1; visibility: visible; }
-.coffee-loader-scene { position: relative; width: 210px; height: 190px; }
-.coffee-loader-cup { position: absolute; bottom: 18px; left: 49px; width: 112px; height: 83px; overflow: hidden; border: 2px solid #d5c6ae; border-radius: 9px 9px 34px 34px; background: linear-gradient(90deg, #c9bba5, #e1d5c1 50%, #b8aa94); box-shadow: 0 15px 34px #000; }
-.coffee-loader-cup::after { position: absolute; top: 14px; right: -37px; width: 40px; height: 43px; border: 8px solid #d5c6ae; border-left: 0; border-radius: 0 24px 24px 0; content: ""; }
+.coffee-loader-scene { position: relative; width: 250px; height: 235px; }
+.coffee-machine { position: absolute; top: 2px; left: 56px; z-index: 1; width: 138px; height: 103px; border: 1px solid #8c7657; border-radius: 8px 8px 3px 3px; background: linear-gradient(90deg, #111110, #302d28 16%, #49443b 50%, #272522 85%, #10100f); box-shadow: 0 12px 25px rgba(0,0,0,.8), inset 0 0 0 4px rgba(245,239,230,.035); }
+.coffee-machine::before { position: absolute; top: 8px; right: 9px; left: 9px; height: 7px; border: 1px solid rgba(200,169,126,.55); background: linear-gradient(90deg, #625440, #c8a97e 50%, #574a38); content: ""; }
+.coffee-machine-screen { position: absolute; top: 27px; left: 17px; width: 43px; height: 18px; border: 1px solid #8f8067; border-radius: 2px; background: linear-gradient(#18201c, #080a08); box-shadow: inset 0 0 8px rgba(144,178,135,.18); }
+.coffee-machine-controls { position: absolute; top: 29px; right: 20px; width: 7px; height: 7px; border-radius: 50%; background: #d3b17d; box-shadow: 0 0 8px #c8a97e, 0 17px 0 -1px #a38b67; }
+.coffee-machine-grouphead { position: absolute; bottom: 9px; left: 47px; width: 44px; height: 12px; border: 2px solid #bc9e6d; border-radius: 0 0 7px 7px; background: linear-gradient(90deg, #332c23, #786449, #302920); }
+.coffee-machine-nozzle { position: absolute; top: 88px; left: 64px; width: 8px; height: 19px; border: 1px solid #c8a97e; border-top: 0; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #76583a, #d0ad76, #6e5036); }
+.coffee-loader-cup { position: absolute; bottom: 18px; left: 69px; z-index: 2; width: 112px; height: 83px; overflow: hidden; border: 2px solid #d5c6ae; border-radius: 9px 9px 34px 34px; background: linear-gradient(90deg, #c9bba5, #e1d5c1 50%, #b8aa94); box-shadow: 0 15px 34px #000; }
+.coffee-loader-handle { position: absolute; top: 151px; left: 177px; z-index: 1; width: 39px; height: 41px; border: 7px solid #d5c6ae; border-left: 0; border-radius: 0 24px 24px 0; }
 .coffee-loader-liquid { position: absolute; right: 3px; bottom: 0; left: 3px; height: 0; border-radius: 0 0 28px 28px; background: linear-gradient(90deg, #3e2117, #75452c 50%, #4a2b1d); animation: coffee-fill 1.25s .3s ease-in-out forwards; }
-.coffee-loader-ripple { position: absolute; top: 18px; left: 50%; z-index: 2; width: 75px; height: 8px; border: 1px solid rgba(237,205,158,.68); border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.6); animation: coffee-ripple .65s 1.3s ease-out forwards; }
-.coffee-loader-handle { position: absolute; top: 17px; right: -27px; width: 34px; height: 40px; border: 7px solid #d5c6ae; border-left: 0; border-radius: 0 22px 22px 0; }
-.coffee-loader-saucer { position: absolute; bottom: 5px; left: 28px; width: 153px; height: 17px; border: 1px solid rgba(200,169,126,.75); border-radius: 50%; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
-.coffee-pour-stream { position: absolute; top: 14px; left: 102px; z-index: 3; width: 4px; height: 0; border-radius: 4px; background: linear-gradient(#d09b64, #704026); transform: rotate(7deg); transform-origin: top; animation: coffee-pour .9s .23s ease-in forwards; }
-.coffee-pour-stream::before { position: absolute; top: -18px; left: -28px; width: 56px; height: 19px; border: 2px solid #c8a97e; border-bottom: 0; border-radius: 35px 35px 0 0; background: linear-gradient(90deg, #30251d, #725039 55%, #3b2b21); content: ""; transform: rotate(-28deg); }
+.coffee-loader-ripple { position: absolute; top: 31px; left: 50%; z-index: 2; width: 75px; height: 8px; border: 1px solid rgba(237,205,158,.68); border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.6); animation: coffee-ripple .65s 1.3s ease-out forwards; }
+.coffee-loader-rim { position: absolute; top: -2px; right: 0; left: 0; z-index: 3; height: 12px; border: 1px solid rgba(245,239,230,.75); border-radius: 50%; background: linear-gradient(90deg, #d3c4ad, #eee1cb 50%, #c1b29b); }
+.coffee-loader-saucer { position: absolute; bottom: 5px; left: 48px; width: 153px; height: 17px; border: 1px solid rgba(200,169,126,.75); border-radius: 50%; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
+.coffee-pour-stream { position: absolute; top: 108px; left: 122px; z-index: 3; width: 4px; height: 0; border-radius: 4px; background: linear-gradient(#d09b64, #704026); transform-origin: top; animation: coffee-pour .75s .35s ease-in forwards; }
 .coffee-loader-label { color: #b4a58c; font-size: 8px; letter-spacing: .24em; animation: loader-label-in .7s .2s both; }
 .coffee-page-loader .sr-only { position: absolute; }
 
@@ -204,7 +209,7 @@ img { display: block; max-width: 100%; }
 .is-arabic .menu-slide .slide-index { direction: ltr; }
 
 @keyframes hint-drift { 50% { transform: translateY(4px); } }
-@keyframes coffee-pour { 0% { height: 0; opacity: 0; } 18% { opacity: 1; } 100% { height: 116px; opacity: 1; } }
+@keyframes coffee-pour { 0% { height: 0; opacity: 0; } 18% { opacity: 1; } 100% { height: 26px; opacity: 1; } }
 @keyframes coffee-fill { from { height: 0; } to { height: 48px; } }
 @keyframes coffee-ripple { 0% { opacity: .8; transform: translateX(-50%) scale(.6); } 100% { opacity: 0; transform: translateX(-50%) scale(1.2); } }
 @keyframes loader-label-in { from { opacity: 0; letter-spacing: .4em; } to { opacity: 1; letter-spacing: .24em; } }
