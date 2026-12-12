@@ -171,6 +171,36 @@ function MenuAdmin() {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
+  function buildDraftItem(): MenuItem | null {
+    if (!category || !itemId) return null;
+    const price = Number(draft.price);
+    const smallPrice = draft.smallPrice.trim() ? Number(draft.smallPrice) : undefined;
+    if (!draft.name.trim() || !draft.ar.trim() || !draft.description.trim() || !draft.arDescription.trim() || !Number.isFinite(price) || price <= 0) {
+      notify("Complete both languages and enter a valid price above zero.", true);
+      return null;
+    }
+    if (smallPrice !== undefined && (!Number.isFinite(smallPrice) || smallPrice <= 0)) {
+      notify("Enter a valid small-size price or leave it empty.", true);
+      return null;
+    }
+    return {
+      id: itemId,
+      name: draft.name.trim(),
+      ar: draft.ar.trim(),
+      price,
+      ...(smallPrice ? { smallPrice } : {}),
+      description: draft.description.trim(),
+      arDescription: draft.arDescription.trim(),
+      temperature: draft.temperature,
+      allergens: draft.allergens.split(",").map((value) => value.trim()).filter(Boolean),
+      ...(draft.pieces.trim() ? { pieces: draft.pieces.trim() } : {}),
+      ...(draft.notes.trim() ? { notes: draft.notes.split(",").map((value) => value.trim()).filter(Boolean) } : {}),
+      ...(draft.customization.length ? { customization: draft.customization } : {}),
+      ...(draft.image.trim() ? { image: draft.image.trim() } : {}),
+      ...(selectedItem?.fallbackImage ? { fallbackImage: selectedItem.fallbackImage } : {}),
+    };
+  }
+
   function chooseCategory(nextId: number) {
     setCategoryId(nextId);
     const nextCategory = menuCategories.find((entry) => entry.id === nextId);
@@ -191,30 +221,8 @@ function MenuAdmin() {
   function saveItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!category || !itemId) return;
-    const price = Number(draft.price);
-    const smallPrice = draft.smallPrice.trim() ? Number(draft.smallPrice) : undefined;
-    if (!draft.name.trim() || !draft.ar.trim() || !draft.description.trim() || !draft.arDescription.trim() || !Number.isFinite(price) || price <= 0) {
-      return notify("Complete both languages and enter a valid price above zero.", true);
-    }
-    if (smallPrice !== undefined && (!Number.isFinite(smallPrice) || smallPrice <= 0)) {
-      return notify("Enter a valid small-size price or leave it empty.", true);
-    }
-    const item: MenuItem = {
-      id: itemId,
-      name: draft.name.trim(),
-      ar: draft.ar.trim(),
-      price,
-      ...(smallPrice ? { smallPrice } : {}),
-      description: draft.description.trim(),
-      arDescription: draft.arDescription.trim(),
-      temperature: draft.temperature,
-      allergens: draft.allergens.split(",").map((value) => value.trim()).filter(Boolean),
-      ...(draft.pieces.trim() ? { pieces: draft.pieces.trim() } : {}),
-      ...(draft.notes.trim() ? { notes: draft.notes.split(",").map((value) => value.trim()).filter(Boolean) } : {}),
-      ...(draft.customization.length ? { customization: draft.customization } : {}),
-      ...(draft.image.trim() ? { image: draft.image.trim() } : {}),
-      ...(selectedItem?.fallbackImage ? { fallbackImage: selectedItem.fallbackImage } : {}),
-    };
+    const item = buildDraftItem();
+    if (!item) return;
     setMenuCategories((current) => current.map((entry) => entry.id === category.id
       ? { ...entry, items: entry.items.map((candidate) => candidate.id === itemId ? item : candidate) }
       : entry));
@@ -232,19 +240,25 @@ function MenuAdmin() {
 
   async function publishMenu() {
     if (!supabase) return notify("Supabase is not configured for this site.", true);
-    if (!menuCategories.every((entry) => Array.isArray(entry.items) && entry.items.every((item) => item.name.trim() && item.ar.trim() && item.price > 0))) {
+    const currentItem = buildDraftItem();
+    if (!currentItem || !category) return;
+    const categoriesToPublish = menuCategories.map((entry) => entry.id === category.id
+      ? { ...entry, items: entry.items.map((item) => item.id === itemId ? currentItem : item) }
+      : entry);
+    if (!categoriesToPublish.every((entry) => Array.isArray(entry.items) && entry.items.every((item) => item.name.trim() && item.ar.trim() && item.price > 0))) {
       return notify("Finish or remove every incomplete menu item before publishing.", true);
     }
     setBusy(true);
     notify("");
     try {
       const { error } = await supabase.from("cafe_menu").upsert(
-        { id: true, categories: menuCategories, updated_at: new Date().toISOString() },
+        { id: true, categories: categoriesToPublish, updated_at: new Date().toISOString() },
         { onConflict: "id" },
       );
       if (error) throw error;
+      setMenuCategories(categoriesToPublish);
       setHasPublishedMenu(true);
-      notify("Published. The shared menu is now updated for every visitor.");
+      notify("Published to the shared menu. Reload the live menu to see your changes.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Could not publish the menu.", true);
     } finally {
