@@ -43,7 +43,7 @@ img { display: block; max-width: 100%; }
 .intro-kicker, .slide-eyebrow { display: flex; align-items: center; gap: 13px; color: var(--gold); font-size: 9px; letter-spacing: .22em; }
 .gold-line { width: 31px; height: 1px; background: var(--gold); }
 .intro-title-wrap { position: relative; margin-top: 37px; }
-.intro-title { position: relative; z-index: 2; margin: 0; color: var(--ivory); font: 800 clamp(88px, 13.5vw, 212px)/.72 var(--barlow); letter-spacing: -.055em; }
+.intro-title { position: relative; z-index: 2; width: max-content; margin: 0; color: var(--ivory); font: 800 clamp(88px, 13.5vw, 212px)/.72 var(--barlow); letter-spacing: -.055em; white-space: nowrap; }
 .intro-title em { color: transparent; font-style: normal; -webkit-text-stroke: 1px var(--ivory); }
 .intro-arabic { position: absolute; z-index: 1; top: -31px; right: -15%; margin: 0; color: var(--gold); font: 600 clamp(38px, 5vw, 75px)/1.22 var(--arabic); opacity: .82; }
 .intro-subtitle { margin: 30px 0 0; color: #b9b2a8; font-size: 13px; line-height: 1.9; letter-spacing: .01em; }
@@ -259,9 +259,10 @@ img { display: block; max-width: 100%; }
   .intro-copy { position: absolute; top: clamp(86px, 14dvh, 118px); right: 22px; left: 22px; }
   .intro-kicker { gap: 9px; font-size: 7px; letter-spacing: .15em; }
   .gold-line { width: 22px; }
-  .intro-title-wrap { margin-top: clamp(20px, 3dvh, 29px); }
-  .intro-title { max-width: 100%; font-size: clamp(68px, 21vw, 96px); line-height: .76; }
-  .intro-arabic { top: clamp(-38px, -4dvh, -24px); right: 0; font-size: clamp(32px, 9vw, 44px); }
+  .intro-title-wrap { margin-top: clamp(58px, 15vw, 72px); }
+  .intro-title { max-width: 100%; font-size: clamp(42px, 13.5vw, 72px); line-height: .82; white-space: nowrap; }
+  .intro-arabic { top: -59px; right: 0; font-size: clamp(20px, 5vw, 24px); line-height: 1.1; white-space: nowrap; }
+  .intro-arabic br { display: none; }
   .intro-subtitle { margin-top: clamp(17px, 2.5dvh, 23px); font-size: 11px; }
   .intro-actions { margin-top: clamp(14px, 2dvh, 21px); gap: 18px; }
   .explore-button { font-size: 8px; }
@@ -340,9 +341,9 @@ img { display: block; max-width: 100%; }
 @media (max-width: 620px) and (max-height: 700px) {
   .topbar { height: calc(52px + env(safe-area-inset-top)); }
   .intro-copy { top: clamp(72px, 12dvh, 88px); }
-  .intro-title-wrap { margin-top: 14px; }
-  .intro-title { font-size: clamp(58px, 18vw, 76px); }
-  .intro-arabic { top: -30px; font-size: 32px; }
+  .intro-title-wrap { margin-top: 58px; }
+  .intro-title { font-size: clamp(42px, 13.5vw, 72px); line-height: .82; }
+  .intro-arabic { top: -50px; font-size: 20px; }
   .intro-subtitle { margin-top: 12px; line-height: 1.5; }
   .intro-actions { margin-top: 10px; }
   .intro-image-wrap { height: 38%; }
@@ -378,12 +379,13 @@ img { display: block; max-width: 100%; }
   .topbar { height: calc(54px + env(safe-area-inset-top)); }
   .menu-slide { height: 100dvh; min-height: 0; }
   .intro-slide { height: 100dvh; min-height: 0; padding: calc(62px + env(safe-area-inset-top)) 5vw 36px; }
-  .intro-copy { top: calc(68px + env(safe-area-inset-top)); left: 5vw; right: auto; width: 48%; }
-  .intro-title-wrap { margin-top: 14px; }
-  .intro-title { font-size: clamp(52px, 10vw, 74px); }
-  .intro-arabic { top: -28px; right: -70%; font-size: clamp(28px, 5vw, 38px); }
+  .intro-copy { top: calc(68px + env(safe-area-inset-top)); left: 5vw; right: auto; width: 90%; }
+  .intro-title-wrap { margin-top: clamp(32px, 7vh, 42px); }
+  .intro-title { font-size: clamp(36px, 8.5vw, 48px); line-height: .8; white-space: nowrap; }
+  .intro-arabic { top: -26px; right: 0; font-size: clamp(16px, 3.8vw, 20px); line-height: 1.1; white-space: nowrap; }
+  .intro-arabic br { display: none; }
   .intro-subtitle { display: none; }
-  .intro-actions { margin-top: 14px; }
+  .intro-actions { display: none; }
   .intro-image-wrap { inset: 12% 3% 3% 49%; height: auto; }
   .product-slide { grid-template-columns: 29% 39% 32%; padding: calc(62px + env(safe-area-inset-top)) 3vw 38px 7vw; overflow: hidden; }
   .slide-heading { align-self: start; padding-top: 1vh; }
