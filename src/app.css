@@ -108,7 +108,7 @@ img { display: block; max-width: 100%; }
 .slide-product-count span { margin-right: 7px; color: var(--gold); font: 18px var(--barlow); }
 .slide-backdrop-text { position: absolute; z-index: -1; top: 50%; left: 4.5%; color: rgba(248, 234, 220, .035); font: 900 48vw/.7 var(--barlow); letter-spacing: -.08em; transform: translateY(-50%); pointer-events: none; }
 .product-stage { position: relative; z-index: 1; height: 78vh; min-height: 460px; align-self: center; display: grid; place-items: center; }
-.product-composition { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform, opacity; }
+.product-composition { position: absolute; inset: 0; display: grid; place-items: center; touch-action: pan-y; will-change: transform, opacity; }
 .product-photo { position: relative; z-index: 1; width: 120%; height: 112%; max-width: none; object-fit: contain; mix-blend-mode: screen; opacity: .91; filter: saturate(.77) contrast(1.04) drop-shadow(0 22px 25px rgba(0,0,0,.2)); user-select: none; pointer-events: none; }
 .photo-shadow { position: absolute; bottom: 9%; left: 19%; width: 64%; height: 5%; border-radius: 50%; background: #17130e; filter: blur(26px); opacity: .65; }
 .steam { position: absolute; z-index: 2; bottom: 52%; left: 51%; width: 22px; height: 83px; border-radius: 50%; border-left: 1px solid rgba(248, 234, 220, .27); filter: blur(2px); transform: rotate(12deg); animation: steam-rise 4s ease-in-out infinite; pointer-events: none; }

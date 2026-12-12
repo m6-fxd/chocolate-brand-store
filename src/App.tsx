@@ -205,7 +205,7 @@ function App() {
   const [language, setLanguage] = useState<Language>("en");
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [itemIndex, setItemIndex] = useState(0);
+  const [itemIndexes, setItemIndexes] = useState<Record<number, number>>({});
   const [selection, setSelection] = useState<Selection>({});
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartOpen, setCartOpen] = useState(false);
@@ -217,8 +217,12 @@ function App() {
   const reducedMotion = useReducedMotion();
   const t = translations[language];
   const activeCategory = categories[activeSlide];
+  const itemIndex = itemIndexes[activeSlide] ?? 0;
   const currentItem = activeCategory.items[itemIndex];
   const direction = language === "ar" ? "rtl" : "ltr";
+  const setSlideItemIndex = useCallback((slide: number, index: number) => {
+    setItemIndexes((current) => ({ ...current, [slide]: index }));
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -267,13 +271,12 @@ function App() {
       { y: 25, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: "power3.out", delay: 0.15 },
     );
-    const triggers = sectionRefs.current.slice(1).map((section, index) => {
+    const triggers = sectionRefs.current.slice(1).map((section) => {
       if (!section) return null;
       return ScrollTrigger.create({
         trigger: section,
         start: "top 65%",
         onEnter: () => gsap.fromTo(section.querySelectorAll(".slide-reveal"), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: "power2.out" }),
-        onEnterBack: () => setActiveSlide(index + 1),
       });
     });
     return () => triggers.forEach((trigger) => trigger?.kill());
@@ -281,17 +284,28 @@ function App() {
 
   useEffect(() => {
     const nodes = sectionRefs.current.filter((node): node is HTMLElement => Boolean(node));
-    const observer = new IntersectionObserver((entries) => {
-      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (current) setActiveSlide(Number((current.target as HTMLElement).dataset.slide));
-    }, { threshold: [0.35, 0.55, 0.72] });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    let frame = 0;
+    const updateActiveSlide = () => {
+      frame = 0;
+      const marker = window.innerHeight * 0.42;
+      const current = nodes.find((node) => {
+        const bounds = node.getBoundingClientRect();
+        return bounds.top <= marker && bounds.bottom > marker;
+      });
+      if (current) setActiveSlide(Number(current.dataset.slide));
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateActiveSlide);
+    };
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    updateActiveSlide();
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
-
-  useEffect(() => {
-    setItemIndex(0);
-  }, [activeSlide]);
 
   useEffect(() => {
     setSelection({});
@@ -309,11 +323,14 @@ function App() {
     setActiveSlide(index);
   }, [reducedMotion]);
 
-  const stepItem = useCallback((delta: number) => {
-    const count = activeCategory.items.length;
+  const stepItem = useCallback((slide: number, delta: number) => {
+    const count = categories[slide]?.items.length ?? 0;
     if (!count) return;
-    setItemIndex((index) => (index + delta + count) % count);
-  }, [activeCategory.items.length]);
+    setItemIndexes((current) => {
+      const index = current[slide] ?? 0;
+      return { ...current, [slide]: (index + delta + count) % count };
+    });
+  }, [categories]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -327,10 +344,10 @@ function App() {
         jumpToSlide(Math.max(activeSlide - 1, 0));
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        stepItem(language === "ar" ? -1 : 1);
+        stepItem(activeSlide, language === "ar" ? -1 : 1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        stepItem(language === "ar" ? 1 : -1);
+        stepItem(activeSlide, language === "ar" ? 1 : -1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -505,7 +522,8 @@ function App() {
 
         {categories.slice(1).map((category, categoryOffset) => {
           const slideNumber = categoryOffset + 1;
-          const itemAtSlide = category.items[itemIndex] || category.items[0];
+          const categoryItemIndex = itemIndexes[slideNumber] ?? 0;
+          const itemAtSlide = category.items[categoryItemIndex] || category.items[0];
           const temperatureLabel = itemAtSlide?.temperature === "Hot / Iced"
             ? selection.temperature === "Iced" ? t.iced : t.hot
             : itemAtSlide?.temperature === "Hot"
@@ -539,12 +557,27 @@ function App() {
                       exit={reducedMotion ? undefined : { opacity: 0, scale: 0.97, y: -8 }}
                       transition={{ type: "spring", stiffness: 95, damping: 20, mass: 0.8 }}
                       onTouchStart={(event) => {
-                        (event.currentTarget as HTMLDivElement).dataset.touchStart = String(event.touches[0].clientX);
+                        const touch = event.touches[0];
+                        if (!touch) return;
+                        event.currentTarget.dataset.touchStartX = String(touch.clientX);
+                        event.currentTarget.dataset.touchStartY = String(touch.clientY);
                       }}
                       onTouchEnd={(event) => {
-                        const start = Number((event.currentTarget as HTMLDivElement).dataset.touchStart);
-                        const dx = event.changedTouches[0].clientX - start;
-                        if (Math.abs(dx) > 55) stepItem((dx < 0 ? 1 : -1) * (language === "ar" ? -1 : 1));
+                        const startX = Number(event.currentTarget.dataset.touchStartX);
+                        const startY = Number(event.currentTarget.dataset.touchStartY);
+                        const touch = event.changedTouches[0];
+                        if (!touch) return;
+                        const dx = touch.clientX - startX;
+                        const dy = touch.clientY - startY;
+                        delete event.currentTarget.dataset.touchStartX;
+                        delete event.currentTarget.dataset.touchStartY;
+                        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                          stepItem(slideNumber, (dx < 0 ? 1 : -1) * (language === "ar" ? -1 : 1));
+                        }
+                      }}
+                      onTouchCancel={(event) => {
+                        delete event.currentTarget.dataset.touchStartX;
+                        delete event.currentTarget.dataset.touchStartY;
                       }}
                     >
                       <img
@@ -560,17 +593,17 @@ function App() {
                       />
                       <span className="photo-shadow" />
                       <span className="steam steam-one" /><span className="steam steam-two" />
-                      <span className="product-photo-index">{String(itemIndex + 1).padStart(2, "0")} / {String(category.items.length).padStart(2, "0")}</span>
+                      <span className="product-photo-index">{String(categoryItemIndex + 1).padStart(2, "0")} / {String(category.items.length).padStart(2, "0")}</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
                 <div className="carousel-arrows">
-                  <button type="button" onClick={() => stepItem(-1)} aria-label={t.prev}><ArrowLeft size={17} /></button>
-                  <button type="button" onClick={() => stepItem(1)} aria-label={t.next}><ArrowRight size={17} /></button>
+                  <button type="button" onClick={() => stepItem(slideNumber, -1)} aria-label={t.prev}><ArrowLeft size={17} /></button>
+                  <button type="button" onClick={() => stepItem(slideNumber, 1)} aria-label={t.next}><ArrowRight size={17} /></button>
                 </div>
                 <div className="carousel-dots" aria-label="Choose menu item">
                   {category.items.map((entry, index) => (
-                    <button className={index === itemIndex ? "is-active" : ""} type="button" key={entry.id} onClick={() => setItemIndex(index)} aria-label={`${index + 1}. ${entry.name}`} />
+                    <button className={index === categoryItemIndex ? "is-active" : ""} type="button" key={entry.id} onClick={() => setSlideItemIndex(slideNumber, index)} aria-label={`${index + 1}. ${entry.name}`} />
                   ))}
                 </div>
                 <div className="art-direction" aria-hidden="true"><span>{category.id === 3 ? "WHISK · POUR · REPEAT" : category.id === 5 ? "POUR · FIZZ · FLOAT" : category.id === 7 ? "WARM · MELT · SHARE" : "CRAFTED WITH INTENTION"}</span><i /></div>
@@ -579,7 +612,7 @@ function App() {
               <AnimatePresence mode="wait" initial={false}>
                 {itemAtSlide && (
                   <motion.div className="item-details" key={`details-${itemAtSlide.id}`} initial={reducedMotion ? false : { opacity: 0, x: language === "ar" ? -12 : 12 }} animate={{ opacity: 1, x: 0 }} exit={reducedMotion ? undefined : { opacity: 0 }} transition={{ duration: 0.32 }}>
-                    <div className="item-overline"><span>{category.number} / {String(itemIndex + 1).padStart(2, "0")}</span><span className="temperature-badge"><i />{temperatureLabel}</span></div>
+                    <div className="item-overline"><span>{category.number} / {String(categoryItemIndex + 1).padStart(2, "0")}</span><span className="temperature-badge"><i />{temperatureLabel}</span></div>
                     <h3 className="item-title">{itemAtSlide.name}</h3>
                     <p className="item-arabic" lang="ar" dir="rtl">{itemAtSlide.ar}</p>
                     <p className="item-description">{itemAtSlide.description}</p>
