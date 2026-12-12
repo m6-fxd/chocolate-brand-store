@@ -56,8 +56,8 @@ function MenuAdmin() {
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [accessCode, setAccessCode] = useState("");
+  const [adminToken, setAdminToken] = useState("");
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
   const [menuCategories, setMenuCategories] = useState<MenuCategory[]>(cloneDefaults);
@@ -77,19 +77,26 @@ function MenuAdmin() {
     setMessageIsError(isError);
   };
 
-  async function checkAdminAccess() {
+  async function invokeAdmin<T>(body: Record<string, unknown>, token?: string): Promise<T> {
     if (!supabase) throw new Error("Supabase is not configured for this site.");
-    const { data, error } = await supabase.rpc("is_store_admin");
-    if (error) throw error;
-    if (!data) throw new Error("This account does not have menu administrator access.");
-    setAuthorized(true);
+    const { data, error } = await supabase.functions.invoke<T>("menu-admin", {
+      body,
+      ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+    });
+    if (error) {
+      if ("context" in error && error.context instanceof Response) {
+        const responseBody = await error.context.clone().json() as { error?: unknown };
+        if (typeof responseBody.error === "string") throw new Error(responseBody.error);
+      }
+      throw error;
+    }
+    if (!data) throw new Error("The menu admin service returned an empty response.");
+    return data;
   }
 
-  async function loadMenu() {
-    if (!supabase) throw new Error("Supabase is not configured for this site.");
-    const { data, error } = await supabase.from("cafe_menu").select("categories").eq("id", true).maybeSingle();
-    if (error) throw error;
-    if (!data) {
+  async function loadMenu(token: string) {
+    const { categories } = await invokeAdmin<{ categories: MenuCategory[] | null }>({ action: "load" }, token);
+    if (!categories) {
       setMenuCategories(cloneDefaults());
       setHasPublishedMenu(false);
       setCategoryId(1);
@@ -97,13 +104,12 @@ function MenuAdmin() {
       notify("No shared menu yet. Review these defaults, then publish to make them live.");
       return;
     }
-    if (!Array.isArray(data.categories) || !data.categories.every((entry: unknown) => entry && typeof entry === "object" && Array.isArray((entry as MenuCategory).items))) {
+    if (!Array.isArray(categories) || !categories.every((entry) => entry && typeof entry === "object" && Array.isArray(entry.items))) {
       throw new Error("The saved menu data is invalid. The live menu was not changed.");
     }
-    const loaded = data.categories as MenuCategory[];
-    setMenuCategories(loaded);
+    setMenuCategories(categories);
     setHasPublishedMenu(true);
-    const first = loaded.find((entry) => entry.id !== 0);
+    const first = categories.find((entry) => entry.id !== 0);
     setCategoryId(first?.id || 1);
     setItemId(first?.items[0]?.id || "");
     notify("Shared menu loaded.");
@@ -112,19 +118,19 @@ function MenuAdmin() {
   useEffect(() => {
     let active = true;
     async function restoreSession() {
-      if (!supabase) {
-        notify("Supabase is not configured for this site.", true);
+      const token = sessionStorage.getItem("cafe-menu-admin-session");
+      if (!token) {
         setChecking(false);
         return;
       }
       try {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) throw error;
-        if (data.session) {
-          await checkAdminAccess();
-          await loadMenu();
+        await loadMenu(token);
+        if (active) {
+          setAdminToken(token);
+          setAuthorized(true);
         }
       } catch (error) {
+        sessionStorage.removeItem("cafe-menu-admin-session");
         if (active) notify(error instanceof Error ? error.message : "Could not verify administrator access.", true);
       } finally {
         if (active) setChecking(false);
@@ -145,25 +151,26 @@ function MenuAdmin() {
     setBusy(true);
     notify("");
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw error;
-      await checkAdminAccess();
-      await loadMenu();
+      const { token } = await invokeAdmin<{ token: string }>({ action: "login", code: accessCode });
+      if (typeof token !== "string" || !token) throw new Error("The admin service did not issue a session.");
+      await loadMenu(token);
+      sessionStorage.setItem("cafe-menu-admin-session", token);
+      setAdminToken(token);
+      setAuthorized(true);
+      setAccessCode("");
     } catch (error) {
-      await supabase.auth.signOut();
+      sessionStorage.removeItem("cafe-menu-admin-session");
       setAuthorized(false);
-      notify(error instanceof Error ? error.message : "Could not sign in.", true);
+      notify(error instanceof Error ? error.message : "Could not verify the administrator access code.", true);
     } finally {
       setBusy(false);
     }
   }
 
   async function handleSignOut() {
-    if (!supabase) return;
-    const { error } = await supabase.auth.signOut();
-    if (error) return notify(error.message, true);
+    sessionStorage.removeItem("cafe-menu-admin-session");
+    setAdminToken("");
     setAuthorized(false);
-    setPassword("");
     notify("Signed out.");
   }
 
@@ -251,11 +258,7 @@ function MenuAdmin() {
     setBusy(true);
     notify("");
     try {
-      const { error } = await supabase.from("cafe_menu").upsert(
-        { id: true, categories: categoriesToPublish, updated_at: new Date().toISOString() },
-        { onConflict: "id" },
-      );
-      if (error) throw error;
+      await invokeAdmin({ action: "publish", categories: categoriesToPublish }, adminToken);
       setMenuCategories(categoriesToPublish);
       setHasPublishedMenu(true);
       notify("Published to the shared menu. Reload the live menu to see your changes.");
@@ -277,11 +280,10 @@ function MenuAdmin() {
         <section className="admin-login-card">
           <span className="admin-kicker">V7 CAFÉ · PRIVATE WORKSPACE</span>
           <h1>Menu<br /><em>management.</em></h1>
-          <p>Sign in with your existing store administrator account to edit and publish the live menu.</p>
+          <p>Enter your administrator access code to edit and publish the live menu.</p>
           <form onSubmit={handleSignIn} className="menu-admin-form">
-            <label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-            <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-            <button type="submit" className="admin-primary-button" disabled={busy}>{busy ? "Checking access…" : "Sign in securely"} <ArrowLeft size={15} /></button>
+            <label>Access code<input type="password" autoComplete="current-password" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} required /></label>
+            <button type="submit" className="admin-primary-button" disabled={busy}>{busy ? "Checking access…" : "Enter workspace"} <ArrowLeft size={15} /></button>
           </form>
           {message && <p className={`admin-status ${messageIsError ? "is-error" : ""}`} role="status">{message}</p>}
         </section>

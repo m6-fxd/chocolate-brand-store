@@ -19,9 +19,11 @@ On phones, the chapter picker jumps smoothly between categories while the menu s
 
 ## Menu administration
 
-Open `/menu-admin.html` and sign in with an existing store administrator account. The editor supports bilingual item names/descriptions, AED prices, small sizes, serving details, allergens, tasting notes, image URLs, and item customizations. Edits are drafts until **Publish menu** is selected.
+Open `/menu-admin.html` and enter the shared administrator access code. The code is validated by a Supabase Edge Function and is not included in the public site bundle. The editor supports bilingual item names/descriptions, AED prices, small sizes, serving details, allergens, tasting notes, image URLs, and item customizations. Edits are drafts until **Publish menu** is selected.
 
-For an existing Supabase project, run `supabase/migrations/20261212220000_create_cafe_menu.sql` in the Supabase SQL Editor before publishing changes. The migration enables public read access and restricts writes to accounts recognized by the existing `is_store_admin()` policy. The complete setup SQL in `database.sql` also includes this table and its access policies.
+For an existing Supabase project, run the SQL migrations in `supabase/migrations/` in order in the Supabase SQL Editor. Deploy the `menu-admin` Edge Function and set the Supabase Function secrets `ADMIN_ACCESS_CODE` and `MENU_ADMIN_SESSION_SECRET` (at least 32 random characters). Set `ALLOWED_ORIGINS` to the exact site origin(s), comma-separated. Do not put these secrets in the repository or frontend environment. Use a unique, high-entropy access code; short/common codes can be guessed even with server-side validation. Failed logins are limited to five attempts per IP per 15 minutes.
+
+The function uses the Supabase service role to read and publish the menu only after validating a short-lived signed session. Public menu reads remain protected by the existing RLS policies. `supabase/functions/menu-admin/README.md` documents the deployment steps.
 
 The loading screen uses an animated CSS coffee pour and works without external image assets.
 

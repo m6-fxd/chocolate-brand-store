@@ -1,2 +1,5 @@
 [functions.manage-store-admins]
 verify_jwt = true
+
+[functions.menu-admin]
+verify_jwt = false
