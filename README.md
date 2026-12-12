@@ -11,7 +11,15 @@ npm run dev
 
 Vite prints the local URL. Create a production build with `npm run build`; preview it with `npm run preview`.
 
-The menu is a static frontend. Its cart persists in the browser and the order button opens WhatsApp with the item and customization summary for confirmation.
+The cart persists in the browser and the order button opens WhatsApp with the item and customization summary for confirmation. Published menu edits are shared through Supabase.
+
+## Menu administration
+
+Open `/menu-admin.html` and sign in with an existing store administrator account. The editor supports bilingual item names/descriptions, AED prices, small sizes, serving details, allergens, tasting notes, image URLs, and item customizations. Edits are drafts until **Publish menu** is selected.
+
+For an existing Supabase project, run `supabase/migrations/20261212220000_create_cafe_menu.sql` in the Supabase SQL Editor before publishing changes. The migration enables public read access and restricts writes to accounts recognized by the existing `is_store_admin()` policy. The complete setup SQL in `database.sql` also includes this table and its access policies.
+
+The loading screen uses an animated CSS coffee pour and works without external image assets.
 
 ## Deploy to Netlify
 

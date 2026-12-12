@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@vitejs/plugin-react": "^5.0.0",
     "gsap": "^3.13.0",
     "lucide-react": "^0.468.0",
@@ -18,6 +19,7 @@
     "vite": "^6.0.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "~5.7.2"

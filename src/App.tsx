@@ -11,6 +11,7 @@ import {
   Languages,
   Minus,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   X,
@@ -19,13 +20,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   beanOptions,
   beanOptionsAr,
-  categories,
+  categories as defaultCategories,
   coldDrinksForBox,
   milkOptions,
   milkOptionsAr,
   type MenuCategory,
   type MenuItem,
 } from "./data";
+import { supabase } from "./supabase";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,6 +44,22 @@ type CartLine = {
 const CART_KEY = "v7-cafe-menu-cart-v1";
 const aed = (amount: number) => `${amount.toFixed(0)} AED`;
 const assetUrl = (src: string) => src.startsWith("http") ? src : `${import.meta.env.BASE_URL}${src.replace(/^\//, "")}`;
+function isMenuCategoryList(value: unknown): value is MenuCategory[] {
+  return Array.isArray(value) && value.length === 9 && value.every((entry) =>
+    entry && typeof entry === "object" &&
+    typeof entry.id === "number" && typeof entry.number === "string" &&
+    typeof entry.title === "string" && Array.isArray(entry.items) &&
+    entry.items.every((item: unknown) =>
+      item && typeof item === "object" &&
+      typeof (item as MenuItem).id === "string" &&
+      typeof (item as MenuItem).name === "string" &&
+      typeof (item as MenuItem).ar === "string" &&
+      typeof (item as MenuItem).price === "number" &&
+      typeof (item as MenuItem).description === "string" &&
+      Array.isArray((item as MenuItem).allergens),
+    ),
+  );
+}
 const translations = {
   en: {
     menu: "MENU",
@@ -171,6 +189,8 @@ function readCart(): CartLine[] {
 }
 
 function App() {
+  const [menuCategories, setMenuCategories] = useState<MenuCategory[]>(defaultCategories);
+  const categories = menuCategories;
   const [language, setLanguage] = useState<Language>("en");
   const [activeSlide, setActiveSlide] = useState(0);
   const [itemIndex, setItemIndex] = useState(0);
@@ -178,6 +198,8 @@ function App() {
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [addedNotice, setAddedNotice] = useState("");
+  const [menuSyncNotice, setMenuSyncNotice] = useState("");
+  const [isPageLoading, setIsPageLoading] = useState(true);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const artRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
@@ -194,6 +216,32 @@ function App() {
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    let active = true;
+    const loadingTimer = window.setTimeout(() => setIsPageLoading(false), reducedMotion ? 450 : 1900);
+    if (supabase) {
+      void supabase.from("cafe_menu").select("categories").eq("id", true).maybeSingle().then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setMenuSyncNotice("Live menu could not be loaded. Showing the saved-in-site menu instead.");
+          return;
+        }
+        if (data?.categories != null) {
+          if (!isMenuCategoryList(data.categories)) {
+            setMenuSyncNotice("The published menu data is invalid. Showing the built-in menu.");
+            return;
+          }
+          setMenuCategories(data.categories);
+          setMenuSyncNotice("");
+        }
+      });
+    }
+    return () => {
+      active = false;
+      window.clearTimeout(loadingTimer);
+    };
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -367,11 +415,16 @@ function App() {
           <button className="language-toggle" type="button" onClick={() => setLanguage(language === "en" ? "ar" : "en")} aria-label="Change language">
             <Languages size={16} strokeWidth={1.5} /><span>{t.language}</span>
           </button>
+          <a className="menu-admin-link" href={`${import.meta.env.BASE_URL}menu-admin.html`} aria-label="Menu admin" title="Menu admin">
+            <ShieldCheck size={17} strokeWidth={1.5} />
+          </a>
           <button className="cart-trigger" type="button" onClick={() => setCartOpen(true)} aria-label={`${t.cart}, ${cartCount} items`}>
             <ShoppingBag size={17} strokeWidth={1.5} /><span className="cart-trigger-label">{t.cart}</span><b>{cartCount}</b>
           </button>
         </div>
       </header>
+
+      {menuSyncNotice && <div className="menu-sync-notice" role="status">{menuSyncNotice}</div>}
 
       <nav className="chapter-nav" aria-label="Menu chapters">
         {categories.map((category, index) => (
@@ -630,6 +683,15 @@ function App() {
         <ShoppingBag size={17} /><span>{t.cart}</span><b>{cartCount}</b>{cartCount > 0 && <strong>{aed(cartTotal)}</strong>}
       </button>
       <div className="sr-only" aria-live="polite">{activeCategory.number} {categoryLabel(activeCategory)} · {currentItem?.name || "Introduction"}</div>
+      <div className={`coffee-page-loader ${isPageLoading ? "is-visible" : ""}`} aria-hidden={!isPageLoading} role="status" aria-label="Pouring your coffee">
+        <div className="coffee-loader-scene">
+          <span className="coffee-pour-stream" />
+          <span className="coffee-loader-cup"><i className="coffee-loader-handle" /><i className="coffee-loader-liquid" /><i className="coffee-loader-ripple" /></span>
+          <span className="coffee-loader-saucer" />
+        </div>
+        <span className="coffee-loader-label">A MOMENT, FRESHLY POURED</span>
+        <span className="sr-only">Pouring coffee into a cup</span>
+      </div>
     </div>
   );
 }
