@@ -2,6 +2,8 @@
 
 A bilingual, interactive café menu built with React, TypeScript, Vite, GSAP, and Motion. The menu has nine full-screen chapters: an introduction, drip coffee, espresso, matcha, acai, V7 cold drinks, water, desserts, and bakery & breakfast coming soon.
 
+The visual palette follows the brand board: espresso brown `#1F0B04`, warm ivory `#F8EADC`, charcoal black `#111316`, muted cocoa `#5A4034`, warm taupe `#A58C7A`, and soft sand `#D8C6B3`.
+
 ## Run locally
 
 ```sh
