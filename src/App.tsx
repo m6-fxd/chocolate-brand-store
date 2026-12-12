@@ -10,10 +10,12 @@ import {
   Globe2,
   Languages,
   Minus,
+  Moon,
   Plus,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Sun,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -42,8 +44,17 @@ type CartLine = {
 };
 
 const CART_KEY = "v7-cafe-menu-cart-v1";
+const THEME_KEY = "v7-cafe-menu-theme";
+type Theme = "dark" | "light";
 const aed = (amount: number) => `${amount.toFixed(0)} AED`;
 const assetUrl = (src: string) => src.startsWith("http") ? src : `${import.meta.env.BASE_URL}${src.replace(/^\//, "")}`;
+function readTheme(): Theme {
+  try {
+    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
 function isMenuCategoryList(value: unknown): value is MenuCategory[] {
   return Array.isArray(value) && value.length === 9 && value.every((entry) =>
     entry && typeof entry === "object" &&
@@ -192,6 +203,7 @@ function App() {
   const [menuCategories, setMenuCategories] = useState<MenuCategory[]>(defaultCategories);
   const categories = menuCategories;
   const [language, setLanguage] = useState<Language>("en");
+  const [theme, setTheme] = useState<Theme>(readTheme);
   const [activeSlide, setActiveSlide] = useState(0);
   const [itemIndex, setItemIndex] = useState(0);
   const [selection, setSelection] = useState<Selection>({});
@@ -212,6 +224,11 @@ function App() {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
   }, [direction, language]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
 
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -414,6 +431,16 @@ function App() {
         <div className="topbar-actions">
           <button className="language-toggle" type="button" onClick={() => setLanguage(language === "en" ? "ar" : "en")} aria-label="Change language">
             <Languages size={16} strokeWidth={1.5} /><span>{t.language}</span>
+          </button>
+          <button
+            className="theme-toggle"
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            aria-pressed={theme === "light"}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
           </button>
           <a className="menu-admin-link" href={`${import.meta.env.BASE_URL}menu-admin.html`} aria-label="Menu admin" title="Menu admin">
             <ShieldCheck size={17} strokeWidth={1.5} />

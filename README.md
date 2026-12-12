@@ -11,7 +11,7 @@ npm run dev
 
 Vite prints the local URL. Create a production build with `npm run build`; preview it with `npm run preview`.
 
-The cart persists in the browser and the order button opens WhatsApp with the item and customization summary for confirmation. Published menu edits are shared through Supabase.
+The cart persists in the browser and the order button opens WhatsApp with the item and customization summary for confirmation. Use the sun/moon control in the top bar to switch between dark and light themes; the choice is remembered in the browser. Published menu edits are shared through Supabase.
 
 ## Menu administration
 
