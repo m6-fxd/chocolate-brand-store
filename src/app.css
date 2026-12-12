@@ -238,6 +238,11 @@ img { display: block; max-width: 100%; }
 @keyframes steam-rise { 0% { opacity: 0; transform: translateY(17px) scaleX(.8) rotate(12deg); } 45% { opacity: .7; } 100% { opacity: 0; transform: translateY(-40px) scaleX(1.2) rotate(-5deg); } }
 @keyframes bubble-rise { 0% { opacity: 0; transform: translateY(15px); } 25% { opacity: .8; } 100% { opacity: 0; transform: translateY(-70px); } }
 @keyframes chocolate-flow { 0%, 100% { transform: translateX(-14px) scaleX(.6); opacity: .25; } 50% { transform: translateX(16px) scaleX(1.3); opacity: .9; } }
+@keyframes category-heading-focus {
+  0% { opacity: .82; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  45% { opacity: 1; box-shadow: 0 0 0 3px rgba(165,140,122,.14), 0 14px 30px rgba(0,0,0,.24); }
+  100% { opacity: 1; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+}
 
 @media (min-width: 901px) and (max-width: 1180px) {
   .topbar { padding-inline: 3.5vw; }
@@ -308,7 +313,8 @@ img { display: block; max-width: 100%; }
   .top-language-toggle, .site-signature, .bottom-hint { display: none; }
   .slide-index { right: 17px; bottom: calc(58px + env(safe-area-inset-bottom)); font-size: 12px; }
   .product-slide { min-height: 100svh; height: auto; padding: calc(72px + env(safe-area-inset-top)) 22px calc(72px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; overflow: visible; overscroll-behavior: auto; }
-  .slide-heading { position: sticky; top: calc(57px + env(safe-area-inset-top)); z-index: 8; margin-bottom: 8px; padding: 8px 0; background: var(--black); box-shadow: 0 12px 20px -20px rgba(31,11,4,.5); }
+  .slide-heading { position: sticky; top: calc(57px + env(safe-area-inset-top)); z-index: 8; margin: 0 -8px 8px; padding: 10px 13px; border: 1px solid var(--rule); border-radius: 16px; background: color-mix(in srgb, var(--black) 94%, transparent); box-shadow: 0 10px 24px rgba(0,0,0,.2); backdrop-filter: blur(14px); }
+  .slide-heading.is-current { animation: category-heading-focus .65s cubic-bezier(.2,.8,.2,1) both; }
   .slide-eyebrow { max-width: 80%; gap: 8px; font-size: 6px; letter-spacing: .14em; }
   .slide-eyebrow i { width: 13px; flex-basis: 13px; }
   .slide-category-ar { margin-top: 8px; font-size: 12px; }

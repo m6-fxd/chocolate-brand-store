@@ -538,7 +538,7 @@ function App() {
               ref={(node) => { sectionRefs.current[slideNumber] = node; }}
             >
               <div className="slide-backdrop-text" aria-hidden="true">{category.number}</div>
-              <div className="slide-heading">
+              <div className={`slide-heading${slideNumber === activeSlide ? " is-current" : ""}`}>
                 <span className="slide-eyebrow slide-reveal"><i />{category.eyebrow}</span>
                 <span className="slide-category-ar slide-reveal" lang="ar" dir="rtl">{category.ar}</span>
                 <h2 className="slide-title slide-reveal">{category.title}</h2>
