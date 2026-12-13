@@ -6,9 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronDown,
-  Globe2,
-  Languages,
   Minus,
   Moon,
   Plus,
@@ -202,7 +199,7 @@ function readCart(): CartLine[] {
 function App() {
   const [menuCategories, setMenuCategories] = useState<MenuCategory[]>(defaultCategories);
   const categories = menuCategories;
-  const [language, setLanguage] = useState<Language>("en");
+  const [language] = useState<Language>("en");
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [activeSlide, setActiveSlide] = useState(0);
   const [itemIndexes, setItemIndexes] = useState<Record<number, number>>({});
@@ -446,9 +443,6 @@ function App() {
         </button>
         <div className="topbar-center"><span className="topbar-dot" />SPECIALTY COFFEE · UAE</div>
         <div className="topbar-actions">
-          <button className="language-toggle" type="button" onClick={() => setLanguage(language === "en" ? "ar" : "en")} aria-label="Change language">
-            <Languages size={16} strokeWidth={1.5} /><span>{t.language}</span>
-          </button>
           <button
             className="theme-toggle"
             type="button"
@@ -698,14 +692,6 @@ function App() {
           );
         })}
       </main>
-
-      <div className="mobile-chapter-select">
-        <label htmlFor="chapter-select"><Globe2 size={14} /><span className="sr-only">Choose chapter</span></label>
-        <select id="chapter-select" value={activeSlide} onChange={(event) => jumpToSlide(Number(event.target.value))}>
-          {categories.map((category, index) => <option value={index} key={category.id}>{category.number} · {categoryLabel(category)}</option>)}
-        </select>
-        <ChevronDown size={14} />
-      </div>
 
       <AnimatePresence>
         {cartOpen && (
