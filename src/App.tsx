@@ -546,6 +546,7 @@ function App() {
                 <div className="slide-product-count"><span>{String(category.items.length).padStart(2, "0")}</span> {language === "en" ? "SELECTIONS" : "أصناف"}</div>
               </div>
 
+              <div className="product-card">
               <div className="product-stage">
                 <AnimatePresence mode="wait" initial={false}>
                   {itemAtSlide && (
@@ -690,6 +691,7 @@ function App() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </div>
               {category.comingSoon && <div className="coming-soon-stamp"><span>{t.comingSoon}</span><i />{t.soonAr}</div>}
               <span className="slide-index">{category.number} <span>/ 08</span></span>
             </section>
